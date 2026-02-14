@@ -1,0 +1,2 @@
+exports.MAX_BOOKMARKS_PER_USER = 500;
+exports.MAX_PINNED = 3;
