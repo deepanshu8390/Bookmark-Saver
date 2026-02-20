@@ -22,6 +22,10 @@ export async function api(path, options = {}) {
 
 export const auth = {
   google: (token) => api('/auth/google', { method: 'POST', body: JSON.stringify({ token }) }),
+  signup: (body) => api('/auth/signup', { method: 'POST', body: JSON.stringify(body) }),
+  verifyOtp: (email, otp) => api('/auth/verify-otp', { method: 'POST', body: JSON.stringify({ email, otp }) }),
+  login: (emailOrUsername, password) =>
+    api('/auth/login', { method: 'POST', body: JSON.stringify({ emailOrUsername, password }) }),
 };
 export const user = {
   profile: () => api('/user/profile'),

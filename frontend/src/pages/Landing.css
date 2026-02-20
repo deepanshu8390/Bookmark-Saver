@@ -26,8 +26,20 @@
 .title-red { color: var(--accent); }
 .title-white { color: var(--text); }
 .landing-subtitle { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 2rem; }
-.landing-cta { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.landing-cta { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; width: 100%; max-width: 360px; margin: 0 auto; }
+.auth-tabs { display: flex; gap: 0; margin-bottom: 0.5rem; border-radius: 10px; overflow: hidden; border: 2px solid var(--border); background: var(--surface); }
+.auth-tab { flex: 1; padding: 0.6rem 1rem; border: none; background: transparent; color: var(--text-muted); font-weight: 600; cursor: pointer; }
+.auth-tab.active { background: var(--yellow); color: var(--bg); }
+.auth-form { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+.auth-form input { padding: 0.65rem 0.85rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem; background: var(--surface); color: var(--text); }
+.auth-form input::placeholder { color: var(--text-muted); }
+.auth-submit { padding: 0.7rem 1.2rem; background: var(--accent); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.auth-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+.auth-back { margin-top: 0.25rem; padding: 0.5rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; }
+.auth-divider { font-size: 0.9rem; color: var(--text-muted); margin: 0.5rem 0; }
 .google-btn-wrap { margin: 0.5rem 0; }
+.otp-form .otp-hint { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+.otp-form input { text-align: center; letter-spacing: 0.25em; font-size: 1.25rem; }
 .landing-loading { color: var(--text-muted); font-size: 0.9rem; }
 .landing-error { color: var(--accent); font-size: 0.9rem; }
 .landing-features {

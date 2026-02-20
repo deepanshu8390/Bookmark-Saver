@@ -8,14 +8,30 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-async function sendWelcomeEmail(toEmail, userName) {
+async function sendOTPEmail(toEmail, otp) {
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
   try {
     await transporter.sendMail({
       from: process.env.SMTP_USER,
       to: toEmail,
+      subject: 'Your OTP – Bookmark Saver',
+      text: `Hi,\n\nYour verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.\n\nBest regards,\nBookmark Saver Team`,
+    });
+  } catch (err) {
+    console.error('OTP email error:', err.message);
+    throw err;
+  }
+}
+
+async function sendWelcomeEmail(toEmail, userName) {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+  try {
+    const name = userName || 'User';
+    await transporter.sendMail({
+      from: process.env.SMTP_USER,
+      to: toEmail,
       subject: 'Welcome to Bookmark Saver',
-      text: `Hi Dear User,\n\nWelcome to Bookmark Saver. We are pleased to have you on board.\n\nYou can now save, organize, and access your favourite links in one place. We hope you enjoy using our service.\n\nBest regards,\nBookmark Saver Team`,
+      text: `Hi ${name},\n\nWelcome to Bookmark Saver. We are pleased to have you on board.\n\nYou can now save, organize, and access your favourite links in one place. We hope you enjoy using our service.\n\nBest regards,\nBookmark Saver Team`,
     });
   } catch (err) {
     console.error('Welcome email error:', err.message);
@@ -36,4 +52,4 @@ async function sendBookmarkDeletedEmail(toEmail, userName, bookmarkTitle, bookma
   }
 }
 
-module.exports = { sendWelcomeEmail, sendBookmarkDeletedEmail };
+module.exports = { sendOTPEmail, sendWelcomeEmail, sendBookmarkDeletedEmail };

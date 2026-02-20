@@ -1,6 +1,6 @@
 # Smart Bookmark Saver
 
-Save, organize, and pin your favourite links. Sign in with Google. Real-time sync across tabs. Maximum 500 bookmarks per user.
+Save, organize, and pin your favourite links. **Sign in with Google** or **Sign up / Login** with email (name, email, username, password). OTP verification and welcome emails via Nodemailer. Real-time sync across tabs. Maximum 500 bookmarks per user.
 
 ---
 
@@ -119,13 +119,52 @@ Frontend runs on port 5173. If busy, it may use 5174 or 5175.
 
 ## Part 5: Use the App
 
-1. Open `http://localhost:5173` in your browser
-2. Click Continue with Google and sign in
-3. Add bookmarks using Title and URL
-4. Pin up to 3 bookmarks for quick access
-5. Use Search, Filter (All/Pinned), and Sort (Newest/Oldest/Title)
-6. Edit or delete bookmarks as needed
-7. Open in new tab or copy link from the action buttons
+1. Open `http://localhost:5173` in your browser.
+2. **Sign in** using either:
+   - **Google:** Click “Continue with Google” and sign in with your Google account.
+   - **Email / Username:** Use the **Login** tab with your email or username and password.
+3. **New users:** Use the **Sign up** tab: enter name, email, username, and password. A 6-digit OTP is sent to your email (Nodemailer). Enter the OTP to verify; a welcome email is sent and you’re signed in.
+4. Add bookmarks using Title and URL.
+5. Pin up to 3 bookmarks for quick access.
+6. Use Search, Filter (All/Pinned), and Sort (Newest/Oldest/Title).
+7. Edit or delete bookmarks as needed.
+8. Open in new tab or copy link from the action buttons.
+
+---
+
+## Problems Faced & Solutions
+
+**1. Google OAuth – "Missing required parameter: client_id"**  
+- **Problem:** Frontend had no `.env`, so `VITE_GOOGLE_CLIENT_ID` was empty and Google Sign-In failed.  
+- **Solution:** Added frontend `.env` with `VITE_GOOGLE_CLIENT_ID` set to the Google OAuth Client ID.
+
+**2. Google OAuth – "no registered origin" / "Error 401: invalid_client"**  
+- **Problem:** App ran on `localhost:5175` but only `localhost:5173` was in Authorized JavaScript origins.  
+- **Solution:** Added `localhost:5174` and `localhost:5175` to Google Cloud Console → Credentials → Authorized JavaScript origins.
+
+**3. "Failed to fetch" after Google login**  
+- **Problem:** CORS blocked requests when frontend ran on a different port than backend expected.  
+- **Solution:** For local dev, left `VITE_API_URL` empty so Vite proxy forwards `/auth`, `/bookmarks`, `/user` to the backend. Set backend CORS to allow all origins.
+
+**4. Loading and bookmarks flickering repeatedly**  
+- **Problem:** `fetchList` called `refreshProfile()`, which updated auth state and caused re-renders and an infinite loop.  
+- **Solution:** Removed `refreshProfile()` from `fetchList`. Profile/bookmark count updates only on add/delete.
+
+**5. Duplicate bookmarks ("youtube" and "Youtube" both saved)**  
+- **Problem:** Duplicate check was case-sensitive.  
+- **Solution:** Made title and URL comparison case-insensitive in the backend (check-duplicate and create).
+
+**6. Vercel login failed in production**  
+- **Problem:** Either `VITE_API_URL` was missing, or Vercel URL was not in Google origins, or env change was not applied.  
+- **Solution:** Set `VITE_API_URL` to the Render backend URL in Vercel env vars, added the Vercel production URL to Google Authorized JavaScript origins, and redeployed after saving env vars.
+
+**7. Render not redeploying after env change**  
+- **Problem:** Changing `FRONTEND_URL` did not trigger a new deploy.  
+- **Solution:** Used "Save and Redeploy" or "Manual Deploy" on Render to redeploy after env updates.
+
+**8. Vercel env vars not taking effect**  
+- **Problem:** New env vars did not reflect in the live app.  
+- **Solution:** Redeploy the Vercel project after adding or changing environment variables, since they are only applied during build.
 
 ---
 
@@ -135,10 +174,10 @@ Frontend runs on port 5173. If busy, it may use 5174 or 5175.
 backend/
   src/
     config/      database connection
-    models/      User, Bookmark schemas
-    routes/      auth, bookmarks, user APIs
+    models/      User (googleId, email, username, password), Bookmark schemas
+    routes/      auth (signup, verify-otp, login, google), bookmarks, user APIs
     middleware/  JWT and Google token verification
-    services/    Nodemailer emails
+    services/    Nodemailer (OTP, welcome, delete confirmation emails)
     validators/  Zod schemas
 frontend/
   src/
@@ -153,7 +192,9 @@ frontend/
 
 ## Features
 
-- Google OAuth sign-in only
+- **Sign in with Google** (OAuth) or **Sign up / Login with email**
+- Sign up: name, email, username, password → OTP sent to email (Nodemailer) → verify OTP → account created → welcome email (Nodemailer)
+- Login: email or username + password
 - Add, edit, delete bookmarks
 - Pin up to 3 bookmarks
 - Search by title or URL
@@ -166,8 +207,9 @@ frontend/
 - Maximum 500 bookmarks per user
 - Real-time updates via Socket.io
 - Dark and light theme
-- Welcome email on signup
-- Delete confirmation email
+- OTP verification on sign up (Nodemailer)
+- Welcome email on sign up (Nodemailer)
+- Delete confirmation email (Nodemailer)
 
 ---
 

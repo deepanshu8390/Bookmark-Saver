@@ -8,7 +8,7 @@ router.use(authMiddleware);
 
 router.get('/profile', async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-googleId');
+    const user = await User.findById(req.user.id).select('-googleId -password');
     if (!user) return res.status(404).json({ error: 'User not found' });
     const bookmarkCount = await Bookmark.countDocuments({ userId: req.user.id });
     return res.json({
@@ -16,7 +16,8 @@ router.get('/profile', async (req, res) => {
         id: user._id,
         email: user.email,
         name: user.name,
-        photo: user.photo,
+        photo: user.photo || '',
+        username: user.username || null,
       },
       bookmarkCount,
     });
