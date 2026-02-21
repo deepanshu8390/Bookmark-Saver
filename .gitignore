@@ -1,5 +1,12 @@
 node_modules
 .env
 .env.local
+.env.*.local
+**/.env
+**/.env.local
 *.log
 .DS_Store
+
+# API testing (Postman)
+API-TESTING.md
+Smart-Bookmark-Saver-Postman-Collection.json

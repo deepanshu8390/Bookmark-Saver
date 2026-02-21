@@ -213,10 +213,36 @@ frontend/
 
 ---
 
+## Dependencies (what’s in the project)
+
+**Backend** (`backend/package.json`):  
+`bcryptjs`, `cookie-parser`, `cors`, `dotenv`, `express`, `google-auth-library`, `jsonwebtoken`, `mongoose`, `nodemailer`, `socket.io`, `zod`.  
+Dev: `nodemon`.
+
+**Frontend** (`frontend/package.json`):  
+`react`, `react-dom`, `react-router-dom`, `@react-oauth/google`, `socket.io-client`.  
+Dev: `vite`, `@vitejs/plugin-react`.
+
+Everything described in this README (auth, OTP, Nodemailer, Google login, etc.) uses only these packages. No extra dependencies are required.
+
+---
+
 ## Deployment Notes
 
-- Deploy backend to Railway, Render, or similar
-- Deploy frontend to Vercel
-- Set FRONTEND_URL to your Vercel URL in backend env
-- Add production URLs to Google Authorized JavaScript origins
-- Add production URLs to Google Authorized redirect URIs if needed
+### Backend (Render / Railway / etc.)
+
+- Deploy the **backend** folder (Node.js server).
+- Set env: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FRONTEND_URL`, `SMTP_USER`, `SMTP_PASS`.
+
+### Frontend (Vercel) – avoids “package missing” errors
+
+1. In Vercel, set **Root Directory** to **`frontend`** (not the repo root).  
+   So Vercel runs `npm install` and `npm run build` inside `frontend/`, where the correct `package.json` and all dependencies are.
+2. Build Command: `npm run build` (default for Vite).
+3. Output Directory: `dist` (Vite default).
+4. Environment variables: `VITE_GOOGLE_CLIENT_ID`, `VITE_API_URL` (your backend URL, e.g. `https://your-backend.onrender.com`).
+
+If Root Directory is the repo root, Vercel won’t find a root `package.json` or will use the wrong one, and you can get “package not found” or build errors. Using **Root Directory = `frontend`** fixes that.
+
+- Set `FRONTEND_URL` on the backend to your Vercel URL.
+- Add your production frontend URL to Google Cloud **Authorized JavaScript origins** (and redirect URIs if needed).
